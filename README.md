@@ -1,52 +1,51 @@
-# Cyberdeck X11 Bridge 🌉📱
+# Cyberdeck X11 Bridge
 
-A lightweight, hacker-friendly setup to run full desktop Linux applications (like Antigravity 2.0, Zed, VS Code, etc.) on an ARM64 Android device (Cyberdeck) using Termux and XFCE.
+A lightweight setup to run desktop Linux applications (such as Zed, VS Code, or Antigravity) on an ARM64 Android Cyberdeck using Termux and XFCE.
 
-## 🚀 How it works
+## How it works
 
-The Cyberdeck acts as a "Thin Client". All the heavy lifting, processing, and memory consumption happens on your main PC (the Host). The application's graphical interface is sent over your local Wi-Fi network to the Cyberdeck using **X11 Forwarding over SSH**.
+The Cyberdeck acts as a thin client while processing and memory stay on your host PC. Graphical windows are forwarded over local Wi-Fi using **X11 Forwarding over SSH**, allowing x86_64/Electron applications without native ARM64 builds to run while keeping direct access to the host filesystem.
 
-This allows you to run applications that don't have native ARM64 builds (like some Electron apps) seamlessly on your mobile device, while also giving you full access to the Host's file system, projects, and environments!
+## Prerequisites
 
-## 🛠️ Prerequisites
-
-### On the Host PC (Linux)
+### Host PC (Linux)
 - OpenSSH Server (`sshd`)
-- `xauth` installed
-- The applications you want to stream installed locally
+- `xauth`
+- Target desktop applications installed locally
 
-### On the Cyberdeck (Termux)
-- Termux with `termux-x11` installed
-- A desktop environment running (like XFCE4)
+### Cyberdeck (Termux)
+- Termux with `termux-x11`
+- A desktop environment (e.g., XFCE4)
 - OpenSSH client
 
-## ⚙️ Installation
+## Installation
 
 ### 1. Configure the Host PC
-Enable X11 Forwarding on your main PC by running the setup script (requires sudo). This allows your PC to send graphical windows over the network.
+Enable X11 Forwarding on the host (requires `sudo`):
 ```bash
 bash scripts/setup-host.sh
 ```
 
 ### 2. Configure the Cyberdeck
-Run the client setup script on your Cyberdeck to generate the desktop shortcuts and connection scripts. Replace `<HOST_IP>` with your PC's local IP (e.g. 192.168.1.x) and `<HOST_USER>` with your PC's username.
+Generate desktop shortcuts and connection launchers (`<HOST_IP>` e.g. `192.168.1.x`):
 ```bash
 bash scripts/setup-client.sh <HOST_IP> <HOST_USER>
 ```
 
-### 3. SSH Keys (Optional but recommended)
-To avoid typing your password every time you click the icon, generate an SSH key on your Cyberdeck and copy it to the host:
+### 3. SSH Keys (Recommended)
+Set up passwordless authentication from the Cyberdeck to the host:
 ```bash
 ssh-keygen -t ed25519
 ssh-copy-id <HOST_USER>@<HOST_IP>
 ```
 
-## 💡 The "Electron Trick"
-Electron apps (like Antigravity or Discord) usually crash over X11 forwarding or refuse to open a new window if they are already running on the host. 
-To fix this, our launchers automatically pass the following flags:
-- `--no-sandbox --disable-dev-shm-usage` (Fixes X11 network crashes)
-- `--user-data-dir=/tmp/remote-profile` (Forces a new independent instance instead of talking to the already running one)
-- `sleep 86400` (Keeps the SSH terminal open so the tunnel isn't destroyed when the app backgrounds itself)
+## Electron Flags
 
-## 🎮 Usage
-Just double click the generated shortcuts on your Cyberdeck's desktop! The terminal will stay open in the background to keep the X11 tunnel alive.
+Electron apps can crash over X11 forwarding or attach to an existing host window. The generated launchers pass:
+- `--no-sandbox --disable-dev-shm-usage` to prevent X11 network crashes
+- `--user-data-dir=/tmp/remote-profile` to force an isolated instance
+- `sleep 86400` to keep the SSH tunnel open when the app backgrounds
+
+## Usage
+
+Launch the generated desktop shortcuts on the Cyberdeck; keep the background terminal open to maintain the X11 tunnel.
